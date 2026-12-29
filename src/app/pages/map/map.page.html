@@ -1,0 +1,45 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Mapa de recetas</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <main class="map-shell">
+    <p class="eyebrow">EXPLORA MÉXICO</p>
+    <h1>Un mapa con sabor</h1>
+    <p class="map-intro">
+      Este mapa incluye marcadores de ejemplo para mostrar la integración con Google Maps.
+    </p>
+
+    <section class="map-panel" *ngIf="mapReady; else mapSetup">
+      <google-map
+        height="460px"
+        width="100%"
+        [center]="center"
+        [zoom]="zoom"
+        [options]="{ mapTypeControl: false, streetViewControl: false, fullscreenControl: true }"
+      >
+        <map-marker
+          *ngFor="let marker of markers"
+          [position]="marker.position"
+          [title]="marker.title"
+        ></map-marker>
+      </google-map>
+    </section>
+
+    <ng-template #mapSetup>
+      <section class="map-placeholder">
+        <span class="map-emoji">📍</span>
+        <h2>Mapa pendiente de configuración</h2>
+        <p>{{ mapMessage }}</p>
+        <ion-button routerLink="/" fill="outline">Volver a las recetas</ion-button>
+      </section>
+    </ng-template>
+
+    <p class="map-caption">{{ mapMessage }}</p>
+  </main>
+</ion-content>

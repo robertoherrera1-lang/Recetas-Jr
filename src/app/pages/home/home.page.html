@@ -1,0 +1,132 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title><span class="brand-mark">RJ</span> Recetas Jr</ion-title>
+    <ion-buttons slot="end">
+      <ion-button routerLink="/mapa" fill="clear" aria-label="Abrir mapa">
+        <ion-icon slot="icon-only" name="map-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <main class="page-shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><ion-icon name="sparkles-outline"></ion-icon> COCINA CON INSPIRACIÓN</p>
+        <h1>El sabor de casa,<br><em>en cada receta.</em></h1>
+        <p class="hero-description">
+          Encuentra ideas para cocinar rico, guarda tus favoritas y comparte tus mejores platillos.
+        </p>
+        <a class="hero-link" href="#catalogo">Explorar recetas <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="hero-art" aria-label="Ilustración de un plato de comida" role="img">
+        <span class="hero-emoji">🥘</span>
+        <span class="art-note">Hecho en casa</span>
+      </div>
+    </section>
+
+    <section id="catalogo" class="section-heading">
+      <div>
+        <p class="eyebrow">PARA HOY</p>
+        <h2>Recetas para disfrutar</h2>
+      </div>
+      <span class="recipe-count">{{ filteredRecipes.length }} recetas</span>
+    </section>
+
+    <label class="search-box">
+      <ion-icon name="search-outline"></ion-icon>
+      <input
+        data-cy="search"
+        type="search"
+        placeholder="Buscar por nombre o categoría..."
+        [value]="searchTerm"
+        (input)="onSearch($event)"
+      >
+    </label>
+
+    <ng-container *ngIf="favoriteIds$ | async as favoriteIds">
+      <div class="recipe-grid">
+        <ion-card class="recipe-card" *ngFor="let recipe of filteredRecipes" data-cy="recipe-card">
+          <div class="recipe-art" [attr.data-recipe]="recipe.id">
+            <span class="recipe-emoji">{{ recipe.emoji }}</span>
+            <ion-badge>{{ recipe.category }}</ion-badge>
+            <button
+              class="favorite-button"
+              type="button"
+              [class.is-favorite]="favoriteIds.includes(recipe.id)"
+              [attr.aria-label]="favoriteIds.includes(recipe.id) ? 'Quitar de favoritos' : 'Agregar a favoritos'"
+              [attr.aria-pressed]="favoriteIds.includes(recipe.id)"
+              (click)="toggleFavorite(recipe.id)"
+            >
+              <ion-icon [name]="favoriteIds.includes(recipe.id) ? 'heart' : 'heart-outline'"></ion-icon>
+            </button>
+          </div>
+          <ion-card-header>
+            <ion-card-title>{{ recipe.title }}</ion-card-title>
+            <p class="recipe-description">{{ recipe.description }}</p>
+          </ion-card-header>
+          <ion-card-content>
+            <div class="recipe-meta">
+              <span><ion-icon name="time-outline"></ion-icon>{{ recipe.preparationMinutes }} min</span>
+              <span><ion-icon name="people-outline"></ion-icon>{{ recipe.servings }} porciones</span>
+              <span>{{ recipe.difficulty }}</span>
+            </div>
+            <ion-button expand="block" fill="outline" (click)="shareRecipe(recipe)">
+              <ion-icon slot="start" name="share-social-outline"></ion-icon>
+              Compartir receta
+            </ion-button>
+          </ion-card-content>
+        </ion-card>
+      </div>
+    </ng-container>
+
+    <p class="empty-state" *ngIf="filteredRecipes.length === 0">
+      No encontramos recetas con esa búsqueda. Prueba con otro nombre.
+    </p>
+
+    <section class="tools-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">FUNCIONES DEL PROYECTO</p>
+          <h2>Tu cocina, más conectada</h2>
+        </div>
+      </div>
+
+      <div class="tools-grid">
+        <article class="tool-card notification-card">
+          <div class="tool-icon"><ion-icon name="notifications-outline"></ion-icon></div>
+          <h3>Notificaciones</h3>
+          <p>Solicita permiso a Firebase y muestra el token del dispositivo para enviar mensajes desde Firebase Console.</p>
+          <ion-button expand="block" (click)="activateNotifications()">Obtener token Firebase</ion-button>
+          <p class="tool-status" aria-live="polite">{{ pushStatus }}</p>
+          <div class="token-box" *ngIf="pushToken">
+            <code>{{ pushToken }}</code>
+            <ion-button size="small" fill="clear" (click)="copyToken()">Copiar token</ion-button>
+          </div>
+        </article>
+
+        <article class="tool-card camera-card">
+          <div class="tool-icon"><ion-icon name="camera-outline"></ion-icon></div>
+          <h3>Captura y comparte</h3>
+          <p>Toma una fotografía con la cámara del dispositivo y compártela usando el menú nativo.</p>
+          <ion-button expand="block" (click)="capturePhoto()">Tomar fotografía</ion-button>
+          <div class="photo-preview" *ngIf="lastPhotoUrl">
+            <img [src]="lastPhotoUrl" alt="Fotografía tomada con la cámara">
+          </div>
+          <ion-button expand="block" fill="outline" [disabled]="!lastPhotoShareUrl" (click)="shareCapturedPhoto()">
+            <ion-icon slot="start" name="share-social-outline"></ion-icon>
+            Compartir fotografía
+          </ion-button>
+          <p class="tool-status" aria-live="polite">{{ photoStatus }}</p>
+        </article>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span class="brand-mark">RJ</span>
+      <p>Recetas Jr · Hecho para disfrutar cada comida.</p>
+      <a routerLink="/mapa">Ver mapa de recetas</a>
+    </footer>
+  </main>
+</ion-content>

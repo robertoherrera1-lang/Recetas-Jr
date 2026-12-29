@@ -1,0 +1,32 @@
+name: Integración continua
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  calidad:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener el código
+        uses: actions/checkout@v4
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar dependencias
+        run: npm install
+      - name: Compilar la aplicación web
+        run: npm run build
+      - name: Ejecutar pruebas unitarias Jasmine y generar JUnit
+        run: npm run test:unit
+      - name: Ejecutar pruebas funcionales Cypress
+        uses: cypress-io/github-action@v6
+        with:
+          install: false
+          start: npm run serve:test
+          wait-on: 'http://127.0.0.1:4200'
+          browser: chrome
+          command: npm run test:functional

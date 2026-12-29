@@ -1,0 +1,27 @@
+ion-toolbar {
+  --min-height: 68px;
+  padding: 0 max(18px, calc((100vw - 1120px) / 2));
+}
+.map-shell { width: min(100% - 40px, 1040px); margin: 0 auto; padding: 38px 0 54px; }
+.eyebrow { margin: 0 0 8px; color: #789082; font-size: 10px; font-weight: 850; letter-spacing: 1.8px; }
+h1 { margin: 0; color: #21382f; font-size: clamp(30px, 5vw, 44px); font-weight: 800; letter-spacing: -1.3px; }
+.map-intro { max-width: 620px; margin: 12px 0 25px; color: #75847b; font-size: 14px; line-height: 1.65; }
+.map-panel { overflow: hidden; border: 1px solid #e5eae3; border-radius: 22px; background: #fff; box-shadow: 0 12px 35px rgba(29, 55, 46, 0.07); }
+.map-placeholder {
+  display: grid;
+  min-height: 350px;
+  place-content: center;
+  justify-items: center;
+  padding: 32px;
+  border: 1px dashed #cbd8cd;
+  border-radius: 22px;
+  background: #edf3ed;
+  text-align: center;
+}
+.map-emoji { font-size: 48px; }
+.map-placeholder h2 { margin: 14px 0 6px; color: #2b4739; font-size: 20px; }
+.map-placeholder p { max-width: 440px; color: #718277; font-size: 13px; line-height: 1.6; }
+.map-caption { margin-top: 14px; color: #829087; font-size: 11px; }
+@media (max-width: 620px) {
+  .map-shell { width: calc(100% - 28px); padding-top: 24px; }
+}
