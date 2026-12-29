@@ -12,6 +12,7 @@ permissions:
 jobs:
   calidad:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Obtener el código
         uses: actions/checkout@v4
@@ -20,7 +21,7 @@ jobs:
         with:
           node-version: 24.15.0
       - name: Instalar dependencias
-        run: npm install
+        run: npm install --no-audit --no-fund
       - name: Compilar la aplicación web
         run: npm run build
       - name: Ejecutar pruebas unitarias Jasmine y generar JUnit
@@ -34,10 +35,25 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
       - name: Ejecutar pruebas funcionales Cypress
-        uses: cypress-io/github-action@v6
-        with:
-          install: false
-          start: npm run serve:test
-          wait-on: 'http://127.0.0.1:4200'
-          browser: chrome
-          command: npm run test:functional
+        shell: bash
+        run: |
+          npm run serve:test > /tmp/recetas-jr-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+
+          ready=0
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:4200 > /dev/null; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+
+          if [ "$ready" -ne 1 ]; then
+            echo "El servidor de prueba no respondió en el puerto 4200."
+            cat /tmp/recetas-jr-server.log
+            exit 1
+          fi
+
+          npm run test:functional
