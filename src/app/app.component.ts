@@ -24,17 +24,17 @@ import { IonApp, IonRouterOutlet } from '@ionic/angular/standalone';
 export class AppComponent {
   constructor() {
     addIcons({
-      cameraOutline,
+      'camera-outline': cameraOutline,
       heart,
-      heartOutline,
-      mapOutline,
-      notificationsOutline,
-      restaurantOutline,
-      searchOutline,
-      shareSocialOutline,
-      sparklesOutline,
-      timeOutline,
-      peopleOutline
+      'heart-outline': heartOutline,
+      'map-outline': mapOutline,
+      'notifications-outline': notificationsOutline,
+      'restaurant-outline': restaurantOutline,
+      'search-outline': searchOutline,
+      'share-social-outline': shareSocialOutline,
+      'sparkles-outline': sparklesOutline,
+      'time-outline': timeOutline,
+      'people-outline': peopleOutline
     });
   }
 }
