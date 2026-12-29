@@ -13,7 +13,7 @@ import {
   timeOutline,
   peopleOutline
 } from 'ionicons/icons';
-import { IonApp, IonRouterOutlet } from '@ionic/angular/standalone';
+import { IonApp, IonRouterOutlet } from '@ionic/angular';
 
 @Component({
   selector: 'app-root',

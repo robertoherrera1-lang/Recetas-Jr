@@ -1,7 +1,7 @@
+import { AfterViewInit, Component, CUSTOM_ELEMENTS_SCHEMA, ElementRef, OnDestroy, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { GoogleMap, MapMarker } from '@angular/google-maps';
+import { GoogleMap } from '@capacitor/google-maps';
 import {
   IonBackButton,
   IonButton,
@@ -10,13 +10,14 @@ import {
   IonHeader,
   IonTitle,
   IonToolbar
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 
-import { GoogleMapsLoaderService } from '../../services/google-maps-loader.service';
+import { environment } from '../../../environments/environment';
 
 interface RecipeMarker {
   title: string;
-  position: google.maps.LatLngLiteral;
+  description: string;
+  position: { lat: number; lng: number };
 }
 
 @Component({
@@ -25,8 +26,6 @@ interface RecipeMarker {
   imports: [
     CommonModule,
     RouterLink,
-    GoogleMap,
-    MapMarker,
     IonBackButton,
     IonButton,
     IonButtons,
@@ -35,32 +34,83 @@ interface RecipeMarker {
     IonTitle,
     IonToolbar
   ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './map.page.html',
   styleUrl: './map.page.scss'
 })
-export class MapPage implements OnInit {
+export class MapPage implements AfterViewInit, OnDestroy {
+  @ViewChild('mapElement')
+  private mapElement?: ElementRef<HTMLElement>;
+
+  private map?: GoogleMap;
+
+  readonly hasApiKey = Boolean(
+    environment.googleMapsApiKey
+      && !environment.googleMapsApiKey.startsWith('REEMPLAZA_')
+  );
+
   mapReady = false;
-  mapMessage = 'Configura tu clave de Google Maps para mostrar el mapa.';
-  readonly center: google.maps.LatLngLiteral = { lat: 19.4326, lng: -99.1332 };
+  mapMessage = this.hasApiKey
+    ? 'Conectando con Google Maps...'
+    : 'Agrega tu clave de Google Maps en src/environments/environment.ts.';
+
+  readonly center = { lat: 19.4326, lng: -99.1332 };
   readonly zoom = 5;
-  readonly markers: RecipeMarker[] = [
-    { title: 'Recetas destacadas · Ciudad de México', position: { lat: 19.4326, lng: -99.1332 } },
-    { title: 'Recetas destacadas · Puebla', position: { lat: 19.0414, lng: -98.2063 } },
-    { title: 'Recetas destacadas · Oaxaca', position: { lat: 17.0732, lng: -96.7266 } }
+
+  private readonly markers: RecipeMarker[] = [
+    {
+      title: 'Ciudad de México',
+      description: 'Punto de referencia gastronómica.',
+      position: { lat: 19.4326, lng: -99.1332 }
+    },
+    {
+      title: 'Puebla',
+      description: 'Tradición culinaria poblana.',
+      position: { lat: 19.0414, lng: -98.2063 }
+    },
+    {
+      title: 'Oaxaca',
+      description: 'Cocina tradicional oaxaqueña.',
+      position: { lat: 17.0732, lng: -96.7266 }
+    }
   ];
 
-  constructor(private readonly mapsLoader: GoogleMapsLoaderService) {}
+  async ngAfterViewInit(): Promise<void> {
+    if (!this.hasApiKey || !this.mapElement) {
+      return;
+    }
 
-  async ngOnInit(): Promise<void> {
     try {
-      this.mapReady = await this.mapsLoader.load();
-      if (this.mapReady) {
-        this.mapMessage = 'Explora algunos puntos de referencia gastronómica en México.';
+      const map = await GoogleMap.create({
+        id: 'recetas-jr-map',
+        element: this.mapElement.nativeElement,
+        apiKey: environment.googleMapsApiKey,
+        config: {
+          center: this.center,
+          zoom: this.zoom
+        }
+      });
+
+      this.map = map;
+
+      for (const marker of this.markers) {
+        await map.addMarker({
+          coordinate: marker.position,
+          title: marker.title,
+          snippet: marker.description
+        });
       }
+
+      this.mapReady = true;
+      this.mapMessage = 'Mapa conectado. Selecciona un marcador para ver su descripción.';
     } catch (error) {
       this.mapMessage = error instanceof Error
         ? error.message
-        : 'No se pudo cargar Google Maps.';
+        : 'No se pudo inicializar Google Maps. Revisa la clave y las APIs habilitadas.';
     }
+  }
+
+  ngOnDestroy(): void {
+    void this.map?.destroy();
   }
 }

@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   calidad:
     runs-on: ubuntu-latest
@@ -15,13 +18,21 @@ jobs:
       - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24.15.0
       - name: Instalar dependencias
         run: npm install
       - name: Compilar la aplicación web
         run: npm run build
       - name: Ejecutar pruebas unitarias Jasmine y generar JUnit
         run: npm run test:unit
+      - name: Guardar el reporte JUnit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-report
+          path: reports/junit/junit.xml
+          if-no-files-found: warn
+          retention-days: 7
       - name: Ejecutar pruebas funcionales Cypress
         uses: cypress-io/github-action@v6
         with:

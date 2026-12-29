@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
+import { Capacitor } from '@capacitor/core';
+import { Camera } from '@capacitor/camera';
 import { Share } from '@capacitor/share';
 import { Store } from '@ngrx/store';
 import {
@@ -17,7 +18,7 @@ import {
   IonIcon,
   IonTitle,
   IonToolbar
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { Observable } from 'rxjs';
 
 import { RECIPES } from '../../data/recipes';
@@ -99,15 +100,11 @@ export class HomePage {
 
   async capturePhoto(): Promise<void> {
     try {
-      const photo = await Camera.getPhoto({
-        quality: 90,
-        allowEditing: false,
-        resultType: CameraResultType.Uri,
-        source: CameraSource.Camera
-      });
+      // takePhoto es la API actual del plugin Camera en Capacitor 9.
+      const photo = await Camera.takePhoto({ quality: 90 });
 
-      this.lastPhotoUrl = photo.webPath ?? photo.path ?? null;
-      this.lastPhotoShareUrl = photo.path ?? photo.webPath ?? null;
+      this.lastPhotoUrl = photo.webPath || photo.uri || null;
+      this.lastPhotoShareUrl = photo.uri || photo.webPath || null;
       this.photoStatus = this.lastPhotoShareUrl
         ? 'Fotografía lista. Ya puedes compartirla.'
         : 'La cámara no devolvió una ruta para compartir.';
@@ -123,12 +120,21 @@ export class HomePage {
     }
 
     try {
-      await Share.share({
-        title: 'Mi receta en Recetas Jr',
-        text: 'Mira esta fotografía que tomé con Recetas Jr.',
-        url: this.lastPhotoShareUrl,
-        dialogTitle: 'Compartir fotografía'
-      });
+      const shareOptions = Capacitor.isNativePlatform()
+        ? {
+            title: 'Mi receta en Recetas Jr',
+            text: 'Mira esta fotografía que tomé con Recetas Jr.',
+            files: [this.lastPhotoShareUrl],
+            dialogTitle: 'Compartir fotografía'
+          }
+        : {
+            title: 'Mi receta en Recetas Jr',
+            text: 'Mira esta fotografía que tomé con Recetas Jr.',
+            url: this.lastPhotoShareUrl,
+            dialogTitle: 'Compartir fotografía'
+          };
+
+      await Share.share(shareOptions);
     } catch (error) {
       this.photoStatus = this.errorMessage(error, 'No se pudo compartir la fotografía.');
     }

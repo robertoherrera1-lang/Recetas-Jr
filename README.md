@@ -1,21 +1,21 @@
 # Recetas Jr
 
-Aplicación de recetas de cocina construida con **Ionic + Angular + Capacitor**. El objetivo es presentar un catálogo de recetas y demostrar las integraciones solicitadas en la revisión por pares.
+Aplicación de recetas de cocina construida con **Ionic 9 + Angular 22 + Capacitor 9**. El objetivo es presentar un catálogo de recetas y demostrar las integraciones solicitadas en la revisión por pares.
 
 ## Funcionalidades incluidas
 
 - Catálogo de recetas con búsqueda por nombre y categoría.
 - Favoritos administrados mediante un reducer de **NgRx Store** (patrón Redux).
 - **Firebase Cloud Messaging**: solicitud de permisos, visualización del token FCM y recepción de notificaciones en primer plano mediante Toast.
-- **Social Share** con `@capacitor/share`: compartir contenido de texto y una fotografía.
-- **Camera** con `@capacitor/camera`: capturar una foto con la cámara del dispositivo.
-- **Google Maps** con tres marcadores de ejemplo.
+- **Social Share** con `@capacitor/share`: compartir contenido de texto y una fotografía capturada.
+- **Camera** con `@capacitor/camera`: captura mediante `Camera.takePhoto()`.
+- **Google Maps** con el plugin oficial `@capacitor/google-maps` y tres marcadores de ejemplo.
 - Pruebas unitarias **Jasmine + Karma**, con salida **JUnit XML**.
 - Pruebas funcionales automatizadas con **Cypress** y flujo de integración continua en GitHub Actions.
 
 ## Requisitos locales
 
-- Node.js 22 o compatible con Angular 22.
+- Node.js 24.15.0 o superior (compatible con Angular 22 y las dependencias de Capacitor/Firebase).
 - npm.
 - Chrome o Chromium para ejecutar las pruebas Karma y Cypress.
 - Credenciales propias de Firebase y Google Maps para habilitar esas integraciones.
@@ -46,17 +46,17 @@ npm start
 npm run test:functional
 ```
 
-El workflow `.github/workflows/ci.yml` automatiza la instalación, compilación, pruebas unitarias, reporte JUnit y pruebas funcionales en cada push o pull request a `main`.
+El workflow `.github/workflows/ci.yml` automatiza la instalación, compilación, pruebas unitarias, reporte JUnit y pruebas funcionales en cada push o pull request a `main`. El reporte JUnit se publica como artefacto de la ejecución.
 
 ## Configurar Firebase y Google Maps
 
 1. Sigue [FIREBASE_SETUP.md](FIREBASE_SETUP.md) y reemplaza los valores de `src/environments/environment.ts` y `public/firebase-messaging-sw.js` con los datos de tu proyecto Firebase.
-2. Sigue [GOOGLE_MAPS_SETUP.md](GOOGLE_MAPS_SETUP.md) y coloca tu clave en `src/environments/environment.ts`.
+2. Sigue [GOOGLE_MAPS_SETUP.md](GOOGLE_MAPS_SETUP.md) y coloca las claves propias de Google Maps siguiendo las restricciones por plataforma.
 3. Usa credenciales propias. Los archivos sensibles de las plataformas nativas están excluidos de Git.
 
 ## Cámara y compartir
 
-La captura usa el plugin oficial `@capacitor/camera`. La acción de compartir texto e imágenes usa `@capacitor/share`. En un navegador, la disponibilidad de cámara y Web Share depende del soporte del navegador y de HTTPS; las capacidades nativas requieren agregar y sincronizar una plataforma Capacitor.
+La captura utiliza `Camera.takePhoto()` del plugin oficial. La acción de compartir texto e imágenes usa `@capacitor/share`. En Web, la disponibilidad de cámara y Web Share depende del soporte del navegador y de HTTPS; las capacidades nativas requieren agregar y sincronizar una plataforma Capacitor.
 
 ## Alcance de esta entrega
 
@@ -71,12 +71,12 @@ src/
     models/               # Interfaces
     pages/
       home/               # Catálogo, cámara, compartir y Firebase
-      map/                # Google Maps y marcadores
-    services/             # Firebase Messaging y Google Maps loader
+      map/                # Plugin Google Maps y marcadores
+    services/             # Firebase Messaging
     state/                # Reducer NgRx y pruebas Jasmine
   environments/           # Configuración local de credenciales
 public/
   firebase-messaging-sw.js
 cypress/e2e/              # Pruebas funcionales
-.github/workflows/        # Automatización CI
+.github/workflows/        # Automatización CI y reporte JUnit
 ```

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 import { FirebaseMessaging } from '@capacitor-firebase/messaging';
-import { ToastController } from '@ionic/angular/standalone';
+import { ToastController } from '@ionic/angular';
 import { getApp, getApps, initializeApp } from 'firebase/app';
 import { getMessaging, getToken, onMessage } from 'firebase/messaging';
 
@@ -38,8 +38,8 @@ export class PushNotificationService {
       this.listenersReady = true;
     }
 
-    // Se utiliza el token FCM tradicional para enviar una notificación de prueba desde Firebase Console.
-    // No habilites Firebase Installation IDs en Android si la evidencia requiere este token FCM.
+    // Se solicita el token FCM tradicional para enviar mensajes de prueba desde Firebase Console.
+    // No habilites Firebase Installation IDs en Android si la rúbrica pide mostrar un token FCM.
     const result = await FirebaseMessaging.getToken();
     this.currentToken = result.token;
     return result.token;
@@ -58,12 +58,13 @@ export class PushNotificationService {
       throw new Error('No se concedió permiso para recibir notificaciones.');
     }
 
-    const app = getApps().length > 0 ? getApp() : initializeApp(environment.firebase);
+    const { vapidKey, ...firebaseConfig } = environment.firebase;
+    const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
     const messaging = getMessaging(app);
     const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
 
     const token = await getToken(messaging, {
-      vapidKey: environment.firebase.vapidKey,
+      vapidKey,
       serviceWorkerRegistration: registration
     });
 
