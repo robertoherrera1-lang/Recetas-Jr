@@ -8,6 +8,7 @@ export default defineConfig({
     video: false,
     viewportWidth: 1280,
     viewportHeight: 900,
-    defaultCommandTimeout: 8000
+    defaultCommandTimeout: 8000,
+    scrollBehavior: 'center'
   }
 });

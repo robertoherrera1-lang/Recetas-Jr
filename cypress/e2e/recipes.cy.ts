@@ -8,11 +8,9 @@ describe('Recetas Jr - pruebas funcionales', () => {
   });
 
   it('filtra las recetas por nombre', () => {
+    // Cypress centra el control para que la barra fija de Ionic no lo cubra.
     cy.get('[data-cy="search"]')
-      // Mantiene el campo debajo de la barra fija de Ionic antes de escribir.
-      .scrollIntoView({ offset: { top: 140, left: 0 } })
       .should('be.visible')
-      .click()
       .type('pozole');
 
     cy.get('[data-cy="recipe-card"]').should('have.length', 1);
