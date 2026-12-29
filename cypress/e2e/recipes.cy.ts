@@ -8,7 +8,13 @@ describe('Recetas Jr - pruebas funcionales', () => {
   });
 
   it('filtra las recetas por nombre', () => {
-    cy.get('[data-cy="search"]').type('pozole');
+    cy.get('[data-cy="search"]')
+      // Mantiene el campo debajo de la barra fija de Ionic antes de escribir.
+      .scrollIntoView({ offset: { top: 140, left: 0 } })
+      .should('be.visible')
+      .click()
+      .type('pozole');
+
     cy.get('[data-cy="recipe-card"]').should('have.length', 1);
     cy.contains('Pozole rojo').should('be.visible');
   });
